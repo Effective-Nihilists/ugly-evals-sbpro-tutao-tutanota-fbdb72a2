@@ -14,19 +14,26 @@ const REFERRAL_NEWS_DISPLAY_THRESHOLD_DAYS = 7
 /**
  * News item that informs users about option to refer friends. Only shown after the customer exists at least 7 days.
  *
- * Not shown for non-admin users.
+ * Not shown for non-admin users or business customers (who have no referral code).
  */
 export class ReferralLinkNews implements NewsListItem {
 	private referralLink: string = ""
+	private isBusiness: boolean = false
 
 	constructor(private readonly newsModel: NewsModel, private readonly dateProvider: DateProvider, private readonly userController: UserController) {
-		getReferralLink(userController).then((link) => {
-			this.referralLink = link
-			m.redraw()
-		})
+		userController.loadCustomer().then((customer) => {
+			this.isBusiness = !customer.referralCode
+			if (!this.isBusiness) {
+				return getReferralLink(userController).then((link) => {
+					this.referralLink = link
+				})
+			}
+			return null
+		}).then(() => m.redraw())
 	}
 
 	isShown(): boolean {
+		if (this.isBusiness) return false
 		// Decode the date the user was generated from the timestamp in the user ID
 		const customerCreatedTime = generatedIdToTimestamp(neverNull(this.userController.user.customer))
 		return (
