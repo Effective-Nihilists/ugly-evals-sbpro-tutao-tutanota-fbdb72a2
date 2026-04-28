@@ -26,13 +26,17 @@ export class ReferralLinkNews implements NewsListItem {
 		})
 	}
 
-	isShown(): boolean {
+	async isShown(): Promise<boolean> {
+		if (!this.userController.isGlobalAdmin()) {
+			return false
+		}
+		const customer = await this.userController.loadCustomer()
+		if (customer.businessUse) {
+			return false
+		}
 		// Decode the date the user was generated from the timestamp in the user ID
 		const customerCreatedTime = generatedIdToTimestamp(neverNull(this.userController.user.customer))
-		return (
-			this.userController.isGlobalAdmin() &&
-			getDayShifted(new Date(customerCreatedTime), REFERRAL_NEWS_DISPLAY_THRESHOLD_DAYS) <= new Date(this.dateProvider.now())
-		)
+		return getDayShifted(new Date(customerCreatedTime), REFERRAL_NEWS_DISPLAY_THRESHOLD_DAYS) <= new Date(this.dateProvider.now())
 	}
 
 	render(newsId: NewsId): Children {
