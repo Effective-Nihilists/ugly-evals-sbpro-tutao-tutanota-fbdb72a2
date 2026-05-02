@@ -31,7 +31,8 @@ export class ReferralLinkNews implements NewsListItem {
 		const customerCreatedTime = generatedIdToTimestamp(neverNull(this.userController.user.customer))
 		return (
 			this.userController.isGlobalAdmin() &&
-			getDayShifted(new Date(customerCreatedTime), REFERRAL_NEWS_DISPLAY_THRESHOLD_DAYS) <= new Date(this.dateProvider.now())
+			getDayShifted(new Date(customerCreatedTime), REFERRAL_NEWS_DISPLAY_THRESHOLD_DAYS) <= new Date(this.dateProvider.now()) &&
+			!this.userController.isBusinessAccount()
 		)
 	}
 

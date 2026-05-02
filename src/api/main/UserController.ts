@@ -97,6 +97,10 @@ export class UserController {
 		return this.user.accountType === AccountType.FREE
 	}
 
+	isBusinessAccount(): boolean {
+		return this.user.accountType === AccountType.STARTER || this.user.accountType === AccountType.PREMIUM
+	}
+
 	isPremiumAccount(): boolean {
 		return this.user.accountType === AccountType.PREMIUM
 	}
