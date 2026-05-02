@@ -563,7 +563,9 @@ class MainLocator {
 				case "referralLink":
 					const { ReferralLinkNews } = await import("../../misc/news/items/ReferralLinkNews.js")
 					const dateProvider = await this.noZoneDateProvider()
-					return new ReferralLinkNews(this.newsModel, dateProvider, logins.getUserController())
+					const userController = logins.getUserController()
+					const customer = await userController.loadCustomer()
+					return new ReferralLinkNews(this.newsModel, dateProvider, userController, customer.business)
 				default:
 					console.log(`No implementation for news named '${name}'`)
 					return null

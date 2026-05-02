@@ -19,7 +19,12 @@ const REFERRAL_NEWS_DISPLAY_THRESHOLD_DAYS = 7
 export class ReferralLinkNews implements NewsListItem {
 	private referralLink: string = ""
 
-	constructor(private readonly newsModel: NewsModel, private readonly dateProvider: DateProvider, private readonly userController: UserController) {
+	constructor(
+		private readonly newsModel: NewsModel,
+		private readonly dateProvider: DateProvider,
+		private readonly userController: UserController,
+		private readonly isBusinessCustomer: boolean = false,
+	) {
 		getReferralLink(userController).then((link) => {
 			this.referralLink = link
 			m.redraw()
@@ -31,6 +36,7 @@ export class ReferralLinkNews implements NewsListItem {
 		const customerCreatedTime = generatedIdToTimestamp(neverNull(this.userController.user.customer))
 		return (
 			this.userController.isGlobalAdmin() &&
+			!this.isBusinessCustomer &&
 			getDayShifted(new Date(customerCreatedTime), REFERRAL_NEWS_DISPLAY_THRESHOLD_DAYS) <= new Date(this.dateProvider.now())
 		)
 	}
