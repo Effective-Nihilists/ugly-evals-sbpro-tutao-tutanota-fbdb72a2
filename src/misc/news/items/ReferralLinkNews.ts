@@ -26,8 +26,11 @@ export class ReferralLinkNews implements NewsListItem {
 		})
 	}
 
-	isShown(): boolean {
-		// Decode the date the user was generated from the timestamp in the user ID
+	async isShown(): Promise<boolean> {
+		const customer = await this.userController.loadCustomer()
+		if (customer.businessUse) {
+			return false
+		}
 		const customerCreatedTime = generatedIdToTimestamp(neverNull(this.userController.user.customer))
 		return (
 			this.userController.isGlobalAdmin() &&
